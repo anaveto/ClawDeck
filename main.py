@@ -567,6 +567,7 @@ class Plugin:
         st["autotune_governs"] = self._autotune_governs(pk["prof"], plugged) and (
             self.running_appid is None or self.autotune.session is not None)
         st["autotune_screen_target"] = self.autotune.target_of(0)
+        st["battery_minutes"] = None if plugged else self.battery.minutes(*hw.tdp_range(self.hw.model, True))
         st["thermal"] = self.guard.status()
         slot = "plugged" if plugged else "battery"
         st["pl2_manual"] = bool(self.settings.get("pl2_manual"))
