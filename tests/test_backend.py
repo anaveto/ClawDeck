@@ -3589,3 +3589,14 @@ def test_a_mangoapp_gap_of_seconds_is_not_filled_from_the_other_log(fake_hw, tmp
         smp._log_checked = -1e9
         got.append(smp.frametime())
     assert all(x == (None, None) for x in got), got
+
+
+@pytest.mark.parametrize("steam", [True, False])
+def test_a_charge_limit_is_left_to_steam_where_steam_has_its_own(plugin, monkeypatch, steam):
+    from clawdeck import fan
+    monkeypatch.setattr(fan, "steam_charge_limit", lambda home: steam)
+    monkeypatch.setattr(fan, "kde_charge_limit", lambda home, limit: True)
+    plugin.settings["charge_limit"] = 80
+    plugin._reapply_fan_charge("start")
+    st = plugin.run(plugin.get_charge())
+    assert st["steam"] is steam and st["limit"] == (100 if steam else 80)
