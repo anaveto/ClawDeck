@@ -1023,7 +1023,7 @@ class Plugin:
                 r = fan.apply(self.fan_hw, p, self.settings.get("fan_custom"))
                 decky.logger.info("fan (%s): %s", why, r["summary"] if r["ok"] else r["error"])
             lim = self.settings.get("charge_limit")
-            if lim and self.hw.paths.charge_limit:
+            if lim and self.hw.paths.charge_limit and not fan.steam_charge_limit(HOME):
                 r = fan.set_charge(self.hw.paths.charge_limit, int(lim), self.settings.get("charge_original"))
                 fan.kde_charge_limit(HOME, int(lim))
                 decky.logger.info("charge limit (%s): %s", why, r["summary"] if r["ok"] else r["error"])
@@ -1046,13 +1046,14 @@ class Plugin:
 
     async def get_charge(self) -> dict:
         st = fan.charge_status(self.hw.paths.charge_limit)
+        steam = bool(st.get("supported")) and await self._bg(fan.steam_charge_limit, HOME)
         lim = self.settings.get("charge_limit")
-        if lim and st.get("supported") and st.get("limit") != int(lim):
+        if lim and st.get("supported") and not steam and st.get("limit") != int(lim):
             # something else wrote the battery (KDE's helper on the way into Desktop Mode): put the limit back
             decky.logger.info("charge limit was reset to %s by something else: back to %s", st.get("limit"), lim)
             fan.set_charge(self.hw.paths.charge_limit, int(lim), self.settings.get("charge_original"))
             st = fan.charge_status(self.hw.paths.charge_limit)
-        return {**st, "setting": lim}
+        return {**st, "setting": lim, "steam": steam}
 
     async def set_charge_limit(self, limit: int | None) -> dict:
         path = self.hw.paths.charge_limit

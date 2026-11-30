@@ -2309,3 +2309,14 @@ def test_a_mangoapp_log_autotune_turned_on_is_deleted_when_the_game_ends(tmp_pat
     s._mango, s._mango_own = str(theirs), False
     s.release()
     assert theirs.exists()
+
+
+@pytest.mark.parametrize("steam", [True, False])
+def test_a_charge_limit_is_left_to_steam_where_steam_has_its_own(plugin, monkeypatch, steam):
+    from clawdeck import fan
+    monkeypatch.setattr(fan, "steam_charge_limit", lambda home: steam)
+    monkeypatch.setattr(fan, "kde_charge_limit", lambda home, limit: True)
+    plugin.settings["charge_limit"] = 80
+    plugin._reapply_fan_charge("start")
+    st = plugin.run(plugin.get_charge())
+    assert st["steam"] is steam and st["limit"] == (100 if steam else 80)
