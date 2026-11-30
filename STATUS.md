@@ -53,6 +53,12 @@ sleep/wake several times fine.
 
 ## Needs the maintainer
 
+**Charge limit left to Steam where Steam has its own (2026-11-30):** Steam sends its own charge limit to SteamOS
+Manager at every start, also when that setting is off (SteamOS Manager then writes 0), so a limit set in ClawDeck was
+gone after each boot. Where SteamOS Manager has BatteryChargeLimit1, the Battery row now shows the battery's limit
+and "Set in Steam: Settings → Power → Battery charging limit", and ClawDeck no longer writes the limit. Check on the
+EX: set 80 % in Steam, then reboot: the row reads "Battery stops at: 80 %" and `charge_control_end_threshold` reads 80.
+
 **OptiScaler 0.9.5 for every game but the Capcom setup, and Update OptiScaler per game (2026-11-17):** ClawDeck's own
 OptiScaler is 0.9.5 (sha256 = GitHub's asset digest). 0.9.5 lists FFX 2.4's own FSR 4.1.1 first in the FFX upscaler list,
 so FSR 4.1.2X and its Lite are one later than in 0.9.4: `versions.json` keeps the positions per pinned OptiScaler
