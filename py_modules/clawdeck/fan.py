@@ -12,7 +12,7 @@ automatic tables on the Claw 8 EX (read back 2026-11-13): 60/64/68/74/80/84 % at
 Cooling both run the fans slower than MSI's own control at every point there.
 
 Charge limit: power_supply BAT1/charge_control_end_threshold (0 = no limit on the Claw 8 EX, accepts 80, back to 0;
-tested 2026-11-04). Steam's own charge limit (steamos-manager) reports -1 on the Claw, so nothing else offers it.
+tested 2026-11-04). Where Steam has its own charge limit (steamos-manager), Steam sets it and ClawDeck shows it.
 
 Both are written with sysfs.write(persist=True): closing a game or reverting power never undoes them.
 """
@@ -195,6 +195,16 @@ def charge_status(path: str | None) -> dict:
     if not path:
         return {"supported": False}
     return {"supported": True, "limit": sysfs.read_int(path)}
+
+
+STEAM_LIMIT = ["com.steampowered.SteamOSManager1", "/com/steampowered/SteamOSManager1",
+               "com.steampowered.SteamOSManager1.BatteryChargeLimit1"]
+
+
+def steam_charge_limit(home: str) -> bool:
+    """Steam's own charge limit (SteamOS Manager's BatteryChargeLimit1) is on the user's session bus."""
+    return userexec.run(["busctl", "--user", "get-property", *STEAM_LIMIT, "SuggestedMinimumLimit"], home,
+                        timeout=3)["rc"] == 0
 
 
 def set_charge(path: str | None, limit: int | None, original: int | None) -> dict:

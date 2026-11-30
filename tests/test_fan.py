@@ -161,6 +161,16 @@ def test_kde_charge_limit_written_and_removed(tmp_path, monkeypatch):
     assert "BatteryChargeStopThreshold" not in rc.read_text()
 
 
+def test_steam_charge_limit_is_steamos_managers_interface_on_the_session_bus(monkeypatch):
+    calls = []
+    monkeypatch.setattr(fan.userexec, "run", lambda cmd, home, timeout=600: calls.append(cmd) or {"rc": 0, "out": "i 10"})
+    assert fan.steam_charge_limit("/home/x")
+    assert calls[0][:3] == ["busctl", "--user", "get-property"]
+    assert "com.steampowered.SteamOSManager1.BatteryChargeLimit1" in calls[0]
+    monkeypatch.setattr(fan.userexec, "run", lambda cmd, home, timeout=600: {"rc": 1, "out": "Unknown interface"})
+    assert not fan.steam_charge_limit("/home/x")
+
+
 def test_speeds_reads_rpm_and_mode_only(tmp_path):
     _, h = _hwmon(tmp_path)
     assert fan.speeds(h) == [{"fan": 1, "rpm": 3428, "enable": 2}, {"fan": 2, "rpm": 3428, "enable": 2}]

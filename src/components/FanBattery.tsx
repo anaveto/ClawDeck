@@ -129,15 +129,15 @@ export const FanBattery: FC<{ quick?: boolean }> = ({ quick }) => {
       {cs?.supported && (
         <PanelSectionRow>
           <Group title="Battery" />
-          <Anchor id="charge"><DropdownItem label={quick ? undefined : "Charge limit"} layout="below" childrenContainerWidth="max" rgOptions={CHARGE_OPTIONS}
+          {!cs.steam && <Anchor id="charge"><DropdownItem label={quick ? undefined : "Charge limit"} layout="below" childrenContainerWidth="max" rgOptions={CHARGE_OPTIONS}
             selectedOption={chargeNow} onChange={(o) => { markPick("charge"); pickCharge(String(o.data)); }}
             description={explain("Stops charging at this level.", quick ? undefined : "a Claw that lives on the charger keeps its battery healthier for longer at 80 %.",
-              "less play time when you unplug it.")} /></Anchor>
-          {chargeNow === "custom" && (
+              "less play time when you unplug it.")} /></Anchor>}
+          {!cs.steam && chargeNow === "custom" && (
             <SliderField label="Stop charging at (%)" value={setting ?? pct} min={50} max={100} step={5} showValue
               onChange={(v) => { kept.chargePct = v; setPct(v); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => writeCharge(v), 500); }} />
           )}
-          <Status ok={chErr ? false : null} label={`Battery stops at: ${!cs.limit ? "100 % (no limit)" : `${cs.limit} %`}`} detail="Read back from the battery" />
+          <Status ok={chErr ? false : null} label={`Battery stops at: ${!cs.limit ? "100 % (no limit)" : `${cs.limit} %`}`} detail={cs.steam ? "Set in Steam: Settings → Power → Battery charging limit" : "Read back from the battery"} />
           <Problem error={chErr} what="Charge limit" />
         </PanelSectionRow>
       )}
