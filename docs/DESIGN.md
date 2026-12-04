@@ -93,6 +93,9 @@ tools/
 The backend never polls. The frontend registers Steam's own notifications and forwards them:
 `GameSessions.RegisterForAppLifetimeNotifications` (game start/stop), `System.RegisterForBatteryStateChanges`
 (the running game switches profile slot), `System.RegisterForOnResumeFromSuspend` (re-apply the running game).
+Steam's `SuspendResumeStore.InitiateSleep` (Power → Sleep, the idle timer) is wrapped: while a logind block lock on
+sleep holds, such as an OS update's, a toast gives its reason and Steam starts no suspend that logind would refuse
+(that leaves Steam's view black, SteamOS#2619).
 Timers exist only while autotune runs for a game, the temperature guard's 10 s check while thermald is paused
 (which includes the menus while ClawDeck holds a limit the user picked), and the diagnostics log's 1 Hz row while
 the user has it on (`diaglog.py`: its reads run off the event loop, the controller's reports come through

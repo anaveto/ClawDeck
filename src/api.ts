@@ -144,6 +144,7 @@ export const displayExternal = callable<[], { connected: boolean; connectors: st
 export const setWideVrr = callable<[on: boolean], { ok: boolean; error?: string; restart?: boolean; method?: string }>("set_wide_vrr");
 export type Changes = { first_run: boolean; changed: { what: string; key: string; from: string | null; to: string | null }[]; failing?: { title: string; detail: string }[] };
 export const getChanges = callable<[], Changes>("get_changes");
+export const sleepBlocks = callable<[], string[]>("sleep_blocks");
 
 // fan presets and the battery charge limit (fan.py)
 export type FanState = { supported: boolean; preset?: string; custom?: number[]; kind?: "msi" | "oxp"; presets?: string[];

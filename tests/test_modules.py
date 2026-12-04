@@ -1423,6 +1423,22 @@ def test_osupdate_parses_rpm_ostree(monkeypatch):
     assert osupdate.status() == {"applies": False}
 
 
+def test_osupdate_sleep_blocks_lists_why_sleep_is_refused(monkeypatch):
+    from clawdeck import osupdate
+    import json as _j, subprocess as _sp
+    locks = [["sleep:handle-lid-switch", "uupd", "System update in progress", "block", 0, 2101],
+             ["sleep", "fwupd", "", "block-weak", 0, 2102],
+             ["sleep", "NetworkManager", "NetworkManager needs to turn off networks", "delay", 0, 812],
+             ["shutdown:idle", "Steam", "Updating", "block", 1000, 3001]]
+    out = _j.dumps({"type": "a(ssssuu)", "data": [locks]})
+    monkeypatch.setattr(osupdate, "_run", lambda a, t: _sp.CompletedProcess(a, 0, out, ""))
+    assert osupdate.sleep_blocks() == ["System update in progress", "fwupd"]
+    monkeypatch.setattr(osupdate, "_run", lambda a, t: None)
+    assert osupdate.sleep_blocks() == []
+    monkeypatch.setattr(osupdate, "_run", lambda a, t: _sp.CompletedProcess(a, 0, "not json", ""))
+    assert osupdate.sleep_blocks() == []
+
+
 def test_gamescope_idle_hold_found_in_the_binary(tmp_path, monkeypatch):
     from clawdeck import edid
     exe = tmp_path / "gamescope"

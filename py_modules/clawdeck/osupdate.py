@@ -7,6 +7,8 @@ the way users get Intel's newest Linux pieces is the Bazzite update (Steam → S
   booted / staged   `rpm-ostree status --json`: the running version, and one already downloaded for the next boot
   available         `rpm-ostree upgrade --check`: asks the image server (network, a few seconds), at most every
                     CHECK_EVERY_S, in the background (main.py); nothing is downloaded or changed
+  sleep blocks      logind `ListInhibitors`: why sleep is refused while an update holds its block lock, for the toast
+                    at Steam's Sleep (index.tsx)
 """
 from __future__ import annotations
 
@@ -47,6 +49,21 @@ def deployments() -> dict:
     booted = next((d for d in deps if d.get("booted")), None)
     staged = next((d for d in deps if d.get("staged")), None)
     return {"booted": (booted or {}).get("version"), "staged": (staged or {}).get("version")}
+
+
+def sleep_blocks() -> list[str]:
+    """The reason ("why", else "who") of each logind block lock on sleep, such as an update's "System update in
+    progress"; the locks systemctl refuses a suspend for. [] when there is none or logind can't be read."""
+    r = _run(["busctl", "--system", "--json=short", "call", "org.freedesktop.login1", "/org/freedesktop/login1",
+              "org.freedesktop.login1.Manager", "ListInhibitors"], 2)
+    if r is None or r.returncode != 0:
+        return []
+    try:
+        locks = json.loads(r.stdout)["data"][0]
+        return [why or who for what, who, why, mode, _uid, _pid in locks
+                if mode.startswith("block") and "sleep" in what.split(":")]
+    except (ValueError, KeyError, IndexError, TypeError):
+        return []
 
 
 def parse_check(out: str) -> str | None:

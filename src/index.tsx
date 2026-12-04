@@ -1,7 +1,8 @@
 import { staticClasses } from "@decky/ui";
 import { definePlugin, routerHook, toaster } from "@decky/api";
 
-import { gameStarted, gameStopped, getChanges, powerSourceChanged, resumed } from "./api";
+import { gameStarted, gameStopped, getChanges, powerSourceChanged, resumed, sleepBlocks } from "./api";
+import { notify } from "./components/notify";
 import { powerSourceSwitched } from "./steam";
 import { LogoIcon } from "./components/LogoIcon";
 import { FullPage, QuickPanel, ROUTE } from "./pages";
@@ -53,6 +54,26 @@ export default definePlugin(() => {
     if (h?.unregister) unregisters.push(() => h.unregister());
   } catch (err) {
     console.warn("ClawDeck: resume hook unavailable", err);
+  }
+
+  // Steam's Sleep (Power menu, idle timer) while a logind block lock holds, such as an OS update's: logind refuses
+  // the suspend and Steam stays on a black screen (SteamOS#2619). Instead the Claw stays awake and a toast gives the
+  // lock's reason, as for the power button (powerbuttond). Wrapped as armada-control wraps it for low-power downloads.
+  try {
+    const store = (window as any).SuspendResumeStore;
+    const steamSleep = store?.InitiateSleep;
+    if (steamSleep) {
+      const wrapped = function (this: any, ...args: unknown[]) {
+        sleepBlocks().then((why) => {
+          if (why?.length) notify(`Sleep is disabled: ${why.join(", ")}`, { title: "Sleep is disabled", body: why.join(", ") });
+          else steamSleep.apply(this, args);
+        }, () => steamSleep.apply(this, args));
+      };
+      store.InitiateSleep = wrapped;
+      unregisters.push(() => { if (store.InitiateSleep === wrapped) store.InitiateSleep = steamSleep; });
+    }
+  } catch (err) {
+    console.warn("ClawDeck: sleep hook unavailable", err);
   }
 
   // VRR in Steam's menus: gamescope 3.17+ holds 120 Hz there by itself (adaptive_sync_idle_hold); ClawDeck no longer

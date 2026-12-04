@@ -40,6 +40,8 @@ ClawDeck orchestrates other people's work. Read, learned from, and called — no
   sets instead (`screen.py` adapts its gamescope code), and what not to touch on that panel (HDR/SDR switching, PSR).
 - **[SimpleDeckyTDP-OXP3_custom](https://github.com/raicoll/SimpleDeckyTDP-OXP3_custom)** — the ONEXPLAYER 3's DMI
   name and its 40 W TDP ceiling.
+- **[Armada](https://github.com/armada-os/armada)** — armada-control's wrapper of Steam's
+  `SuspendResumeStore.InitiateSleep` (low-power downloads), which the sleep-block toast follows.
 - **[decky-plugin-template](https://github.com/SteamDeckHomebrew/decky-plugin-template)** — plugin layout and build.
 - **[xess-xmx-linux](https://github.com/HHHHanasak1/xess-xmx-linux)** — XeSS super resolution and frame generation on
   XMX under Proton, with low latency; ClawDeck installs it, probes it, sets its per-game launch options and reads the

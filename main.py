@@ -1693,6 +1693,10 @@ class Plugin:
         return r
 
     # ---- what changed since last start --------------------------------------------------------------------------
+    async def sleep_blocks(self) -> list:
+        """Why sleep is refused now (osupdate.sleep_blocks): asked before Steam's Sleep goes ahead."""
+        return await self._bg(osupdate.sleep_blocks)
+
     async def get_changes(self) -> dict:
         """Compared with the last start: what the system update changed, and which checks fail now."""
         loop = asyncio.get_running_loop()
