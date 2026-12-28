@@ -109,7 +109,7 @@ def test_six_profiles_step_up_in_power():
         tdps = [table[n]["tdp"] for n in table]
         assert tdps == [10, 12, 17, 25, 30, 35]
     assert hw.profile_name("dock") == "max"                        # a saved "dock" from an earlier version still works
-    assert hw.tdp_range(hw.MODELS["MS-1T91"]) == (8, 35)
+    assert hw.tdp_range(hw.MODELS["MS-1T91"]) == (8, 30)
 
 
 def test_balanced_profile_applies(fake_hw):
@@ -244,7 +244,7 @@ def test_cpu_boost_lever_and_profile(fake_hw):
     assert pw.turbo() is True
     r = pw.apply_profile("dock")                                   # alias of max
     assert r["profile"] == "max" and r["applied"]["cpu_max_pct"] == 100
-    assert pw.status()["range"] == {"min": 8, "max": 35}
+    assert pw.status()["range"] == {"min": 8, "max": 30}
 
 
 def test_gpu_floor_reset_keeps_a_user_ceiling(fake_hw):
@@ -1120,15 +1120,15 @@ def test_tdp_setting_is_applied_when_the_plugin_starts(plugin):
 
 def test_status_shows_your_limit_and_what_autotune_uses(plugin):
     p = plugin
-    p.settings["last_profile_battery"] = "max"                     # 35 W
+    p.settings["last_profile_battery"] = "max"                     # 30 W
     p.run(p.game_started("42"))
     s = _lower(p)
     at = p.run(p.get_autotune())
     st = p.run(p.get_power())
     slot = p.run(p.power_slot("42"))
-    assert at["ceiling_tdp"] == 35 and at["tdp"] == s.learned.tdp < 35 and at["plugged"] is False
-    assert st["limit_w"] == 35 and st["autotune_w"] == at["tdp"] == st["tdp_w"]
-    assert slot["pick"] == {"profile": "max", "tdp": 35, "from": "last"} and slot["running"]
+    assert at["ceiling_tdp"] == 30 and at["tdp"] == s.learned.tdp < 30 and at["plugged"] is False
+    assert st["limit_w"] == 30 and st["autotune_w"] == at["tdp"] == st["tdp_w"]
+    assert slot["pick"] == {"profile": "max", "tdp": 30, "from": "last"} and slot["running"]
 
 
 def test_how_long_the_charge_lasts_at_each_tdp_on_battery(plugin):
@@ -1139,7 +1139,7 @@ def test_how_long_the_charge_lasts_at_each_tdp_on_battery(plugin):
     _w(f"{bat}/charge_now", 2558500)
     _w(f"{bat}/voltage_min_design", 15560000)
     left = p.run(p.get_power())["battery_minutes"]
-    assert list(left) == list(range(8, 36)) and (left[8], left[17], left[30]) == (200, 100, 55)
+    assert list(left) == list(range(8, 31)) and (left[8], left[17], left[30]) == (200, 100, 55)
     p.ac["plugged"] = True
     assert p.run(p.get_power())["battery_minutes"] is None
     other = hw.Hardware(product="MS-1T52", model=hw.MODELS["MS-1T52"], known=True, kernel="test", cpu_model="test",
@@ -1167,7 +1167,7 @@ def test_autotunes_own_maximum_is_the_limit_where_autotune_governs_and_the_tdp_s
     s = p.autotune.session
     assert r["ok"] and s.ceiling_tdp == 24 and p.chip() == 24 and not s.paused
     assert p.settings["custom_tdp"] == 26 and p.profiles.own("7", False).get("tdp") != 24
-    assert p.run(p.set_autotune_max(99))["max_w"] == 35 and p.autotune.session.ceiling_tdp == 35   # the model's range
+    assert p.run(p.set_autotune_max(99))["max_w"] == 30 and p.autotune.session.ceiling_tdp == 30   # the model's range
     p.run(p.set_autotune_max(24))
     assert p.run(p.set_setting("autotune", False)) and p.chip() == 26  # Autotune off: the TDP setting
     assert not p.run(p.get_power())["autotune_governs"]
@@ -1258,7 +1258,7 @@ def test_use_default_follows_the_last_pick_again(plugin):
 def test_unplugging_during_and_after_a_game_follows_each_power_sources_pick(plugin):
     p = plugin
     p.ac["plugged"] = True
-    p.run(p.apply_profile("max"))                                  # plugged in: Max 35 W
+    p.run(p.apply_profile("max"))                                  # plugged in: Max 30 W
     p.ac["plugged"] = False
     p.run(p.power_source_changed(False))
     p.run(p.set_tdp(20))                                           # on battery: 20 W
@@ -1269,10 +1269,10 @@ def test_unplugging_during_and_after_a_game_follows_each_power_sources_pick(plug
     held = p.autotune.carry_w()
     p.ac["plugged"] = True
     r = p.run(p.power_source_changed(True))
-    assert r["changed"] and p.chip() == held != 22 and p.autotune.session.ceiling_tdp == 35 and p.autotune.plugged
+    assert r["changed"] and p.chip() == held != 22 and p.autotune.session.ceiling_tdp == 30 and p.autotune.plugged
     assert p.profiles.own("42", False).get("learned")              # battery's learning kept in its own slot
     p.run(p.game_stopped("42"))
-    assert p.chip() == 35                                          # exit on the charger: the plugged-in pick
+    assert p.chip() == 30                                          # exit on the charger: the plugged-in pick
     p.ac["plugged"] = False
     r = p.run(p.power_source_changed(False))
     assert r["changed"] and p.chip() == 20                         # unplugged with no game: the battery pick
