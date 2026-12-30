@@ -663,7 +663,8 @@ class Plugin:
         plugged = self._plugged()
         own = self.profiles.own(gid, plugged) if gid else {}
         pk = self._pick(gid or None, plugged)
-        return {"appid": gid or None, "plugged": plugged, "base": own.get("base"), "tdp": own.get("tdp"),
+        return {"appid": gid or None, "plugged": plugged, "base": own.get("base"),
+                "tdp": self.power.clamp_tdp(own["tdp"], plugged) if own.get("tdp") else None,
                 "running": self.running_appid is not None, "title": self.running_title if self.running_appid else None,
                 "pick": {"profile": pk["profile"], "tdp": pk["tdp"], "from": pk["from"]}}
 

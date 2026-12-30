@@ -1131,6 +1131,15 @@ def test_status_shows_your_limit_and_what_autotune_uses(plugin):
     assert slot["pick"] == {"profile": "max", "tdp": 30, "from": "last"} and slot["running"]
 
 
+def test_a_pick_saved_above_the_maximum_is_shown_as_what_runs(plugin):
+    p = plugin
+    p.profiles.set("42", False, {"base": "custom", "tdp": 32})     # saved while the maximum was 35 W
+    p.run(p.game_started("42"))
+    slot = p.run(p.power_slot())
+    assert slot["tdp"] == slot["pick"]["tdp"] == p.run(p.get_power())["limit_w"] == 30
+    assert p.profiles.own("42", False)["tdp"] == 32
+
+
 def test_how_long_the_charge_lasts_at_each_tdp_on_battery(plugin):
     """2 558 500 µAh at the 15.56 V design voltage are 39.8 Wh; the whole machine draws 1.55 W + 1.286 x the package
     (HARDWARE-FINDINGS §25). Minutes, down to 5, for each watt of the slider; nothing on the charger, without the
