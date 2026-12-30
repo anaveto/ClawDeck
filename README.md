@@ -35,7 +35,7 @@
 - 🎮 **One tap per game.** Pick the game, the upscaler and frame generation, tap Install. ClawDeck installs a pinned,
   tested OptiScaler with the per-game fixes OptiScaler's developers publish, and adds REFramework to Capcom games.
   Uninstall puts every original file back.
-- 🔋 **Power that works:** profiles from 8 to 35 W (Steam's own TDP slider does nothing on the Claw 8 EX),
+- 🔋 **Power that works:** profiles from 8 to 30 W (Steam's own TDP slider does nothing on the Claw 8 EX),
   **Autotune** with a **target frame rate**: pick 30, 40, 60 fps and it holds it with the fewest watts, settles in about
   a minute, gives the watts back within seconds in a heavy scene, and holds what the full TDP gives when your target
   is out of reach. It stays out of emulators whose frame counter lies (xemu), and a temperature guard cools a
@@ -148,7 +148,7 @@ generation), **Fixes** and **Setup**. **Explain every control** (in Setup) says 
 | Control | What it does |
 |---|---|
 | **Profile** | Battery saver, Battery, Balanced, Performance, Plugged, Max: the most power the game may use. |
-| **TDP (W)** | The same limit, 8–35 W. Moving it makes a Custom profile. On battery, its label shows how long the charge lasts at that wattage (Claw 8 EX), as does Autotune's max TDP. With Custom, **Set PL2 yourself** sets the short-boost limit, and the toast shows what the chip took. |
+| **TDP (W)** | The same limit, from 8 W to the model's maximum (30 W on the Claw 8 EX). Moving it makes a Custom profile. On battery, its label shows how long the charge lasts at that wattage (Claw 8 EX), as does Autotune's max TDP. With Custom, **Set PL2 yourself** sets the short-boost limit, and the toast shows what the chip took. |
 | **Autotune** | Holds a **target** frame rate (30–120 fps) with the fewest watts, with watts back within seconds when a heavy scene drops below it; a target out of reach gets what the full TDP gives. **Autotune max TDP** is the most watts it may use; while Autotune is on, that and the target take the place of the TDP slider, which is greyed out. At the screen's refresh rate, the target you start with, that is the most frames the max TDP gives in the running game, within 0.5 % (or the game's own wobble). Counts rendered frames, so frame generation doesn't fool it. Games without their own MangoHud log get their frame rate from Steam's overlay; xemu, which always shows 60 fps, keeps your limit, even when you pick a new target. Switch it off (or change anything under Advanced) and your pick goes back on the chip at once. Its log (`autotune.csv`) has frame times and slow frames, so a limit that's just too low shows up even when the fps looks full. |
 | **Temperature guard** | Over 95 °C it caps the CPU's top clock when a few busy cores make the heat, and steps the watts down from what the chip draws otherwise; both come back once it's cool, also while Autotune is switched off. |
 | **Fan** | Automatic (MSI), Quiet, Cooling, Extreme, Full speed, or your own curve; the panel shows the curve the fans follow now. |

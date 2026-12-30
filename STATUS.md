@@ -78,9 +78,9 @@ source when it starts. Check on the EX: set 8 W with no game, then `sudo systemc
 
 **Battery time at the TDP slider and at Autotune's max TDP (2026-11-16):** on battery, both labels show how long the
 charge lasts at their wattage ("TDP (W) · about 3 h 20 min"). The watts of the whole machine at a package draw are
-measured on one Claw 8 EX (HARDWARE-FINDINGS §25); other models show nothing. Not yet seen on a device. Check on the
-EX, on battery: the two labels fit in Quick Access and on the full-screen page, the time falls as the slider goes up,
-and no time shows on the charger.
+measured on one Claw 8 EX (HARDWARE-FINDINGS §25); other models show nothing. Seen on the EX in Quick
+Access (2026-12-30, the charger's state forced to "off"): "about 40 min on this charge" at 30 W, 50 min at 24 W, no time on
+the charger. Check on the EX, off the charger: the label on the full-screen page.
 
 **Autotune runs on a new governor (2026-11-15):** `governor.py` replaces both old controllers (measure / balance / lower
 / hold, and the target-fps governor). It watches every frame (mangoapp's log is now the first frame source for every
