@@ -119,6 +119,35 @@ def test_launch_wrapper_keeps_the_users_own_dxvk_options(tmp_path):
     assert "DXVK_CONFIG=dxgi.maxFrameRate = 60;dxgi.customVendorId = 8086" in out
 
 
+def test_launch_wrapper_takes_the_newer_of_the_packages_and_the_systems_mesa(tmp_path):
+    """On Xe3 the package's Mesa is unpatched (MESA=stock-…) and ages with the package: Enshrouded hung on its 26.3.0
+    with a mended 26.3.3 on the system (2026-12-31). The patched driver (MESA unset) is always the package's."""
+    import subprocess
+    pkg = tmp_path / ".local/share/clawdeck/xess-xmx-linux-1/xess-xmx-linux-1"
+    _w(pkg / "igdext64.dll", "shim")
+    _w(tmp_path / "lib.so", "\0Mesa 26.3.3\0")
+    _w(tmp_path / "sys.json", '{ "ICD": { "library_path": "%s" } }' % (tmp_path / "lib.so"))
+    _w(tmp_path / "bin" / "rpm", "#!/bin/sh\necho 26.3.3\n")
+    os.chmod(tmp_path / "bin" / "rpm", 0o755)
+    def first(mesa, icd, path="/usr/bin:/bin"):
+        _w(tmp_path / ".local/share/clawdeck/xmx.env", f"VK_DRIVER_FILES={pkg}/run/intel_icd.json:/x/lvp.json\n"
+           f"ANV_CM_KERNEL_DIR={pkg}/kernels\n" + (f"MESA={mesa}\n" if mesa else ""))
+        out = subprocess.run(["bash", os.path.join(ROOT, "tools", "clawdeck-launch.sh"), "printenv", "VK_DRIVER_FILES"],
+                             capture_output=True, text=True,
+                             env={"PATH": path, "HOME": str(tmp_path), "CLAWDECK_RUNTIME": str(tmp_path),
+                                  "SteamAppId": "42", "CLAWDECK_XMX": "1", "CLAWDECK_NO_MANGOHUD": "1",
+                                  "CLAWDECK_SYSTEM_ICD": str(icd)}).stdout.strip().split(":")
+        assert out[1:] == ["/x/lvp.json"]
+        return out[0]
+    system, package = str(tmp_path / "sys.json"), f"{pkg}/run/intel_icd.json"
+    assert first("stock-26.3.0", system) == system
+    assert first("stock-26.10.0", system) == package          # 26.10 is newer than 26.3
+    assert first("", system) == package
+    assert first("stock-26.3.0", tmp_path / "none.json") == package
+    _w(tmp_path / "lib.so", "\0Mesa\0")                       # Terra's build has no "Mesa X.Y.Z": the package says it
+    assert first("stock-26.3.0", system, f"{tmp_path / 'bin'}:/usr/bin:/bin") == system
+
+
 def test_profiles_launch_slot(tmp_path):
     p = profiles.Profiles(str(tmp_path / "p.json"))
     p.set_launch("7", {"xmx": False, "fg": 3})

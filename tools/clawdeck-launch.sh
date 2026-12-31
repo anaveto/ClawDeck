@@ -149,6 +149,19 @@ if [ -f "$xmxenv" ] && [ "${CLAWDECK_XMX:-}" != 0 ]; then
       export "$k=$v"
     done < "$xmxenv"
     say "XeSS XMX driver for this game (set before the container)"
+    # On Xe3 the package runs an unpatched Mesa with its Vulkan layer (MESA=stock-<version>), and that Mesa is as old as
+    # the package. The layer works the same on the system's own Mesa (the package's xmx-stock.sh), so the newer of the
+    # two runs the game: Enshrouded hung on the package's 26.3.0 with the mended 26.3.3 installed (Claw 8 EX, 2026-12-31)
+    if [[ "${MESA:-}" = stock-* ]]; then
+      icd="${CLAWDECK_SYSTEM_ICD:-/usr/share/vulkan/icd.d/intel_icd.x86_64.json}"
+      lib=$(sed -n 's/.*"library_path"[^"]*"\([^"]*\)".*/\1/p' "$icd" 2>/dev/null)
+      sysmesa=$(grep -aoE 'Mesa [0-9]+\.[0-9]+\.[0-9]+' "${lib:-/nonexistent}" 2>/dev/null | head -1); sysmesa="${sysmesa#Mesa }"
+      [ -n "$sysmesa" ] || sysmesa=$(rpm -qf --qf '%{VERSION}' "${lib:-/nonexistent}" 2>/dev/null) || sysmesa=""   # as hw.mesa_version()
+      if [ -n "$sysmesa" ] && [ "$(printf '%s\n' "$sysmesa" "${MESA#stock-}" | sort -V | tail -1)" = "$sysmesa" ]; then
+        VK_DRIVER_FILES=$(sed -E "s#[^:]*/run/intel_icd\.json#$icd#" <<< "$VK_DRIVER_FILES")
+        say "driver: the system's Mesa $sysmesa (the package has ${MESA#stock-})"
+      fi
+    fi
     # The shim straight from ClawDeck's package, through Wine's Z: drive (the real Linux folder), for every Proton.
     # XeSS, XeSS-FG and FSR 4.1.2 look in INTC_ALT_DRIVER_EXTENSIONS_PATH first; the session file points it at the
     # prefix's driver store, and that copy depends on the Proton: Protons that bundle Intel's igdext64.dll (Proton
